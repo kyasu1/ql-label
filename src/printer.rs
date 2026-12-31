@@ -429,7 +429,7 @@ impl Printer {
                 //
                 // buf is pouplated with 32 bytes of data
                 Ok(32) => {
-                    let status = Status::from_buf(buf);
+                    let status = Status::from_buf(buf)?;
                     debug!("Raw status code: {:X?}", buf);
                     debug!("Parsed Status struct: {:?}", status);
                     return Ok(status);
@@ -828,6 +828,15 @@ mod tests {
         assert_eq!(compressed_single[0], (-(90i8 - 1)) as u8); // -89
         assert_eq!(compressed_single[1], 42);
     }
+
+    #[test]
+    fn test_status_from_buf_unknown_model_code() {
+        // 未知の機種コード（buf[4] = 0x00）で panic せずエラーを返すことを確認
+        let mut buf = [0x00u8; 32];
+        buf[4] = 0x00;
+        let result = Status::from_buf(buf);
+        assert!(matches!(result, Err(Error::UnsupportedModel(0x00))));
+    }
 }
 
 ///
@@ -847,9 +856,9 @@ pub struct Status {
 }
 
 impl Status {
-    fn from_buf(buf: [u8; 32]) -> Self {
-        Status {
-            model: Model::from_code(buf[4]),
+    fn from_buf(buf: [u8; 32]) -> Result<Self, Error> {
+        Ok(Status {
+            model: Model::from_code(buf[4])?,
             error: PrinterError::from_buf(buf),
             media: Media::from_buf(buf),
             mode: buf[15],
@@ -857,7 +866,7 @@ impl Status {
             phase: Phase::from_buf(buf),
             notification: Notification::from_code(buf[22]),
             id: buf[14],
-        }
+        })
     }
 
     pub fn check_media(self, expected_media: Media) -> Result<(), Error> {
