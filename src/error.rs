@@ -33,6 +33,13 @@ pub enum Error {
     #[error("Device is missing endpoint")]
     MissingEndpoint,
 
+    /// The printer reported a model code that this crate does not recognize.
+    ///
+    /// This can happen when an unsupported model or unknown firmware is
+    /// connected. The library surfaces this as an error instead of panicking.
+    #[error("Unsupported printer model code: {0:#04x}")]
+    UnsupportedModel(u8),
+
     #[error("Received invalid response from printer")]
     InvalidResponse(usize),
 

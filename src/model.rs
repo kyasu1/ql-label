@@ -1,5 +1,7 @@
 use std::str::FromStr;
 
+use crate::Error;
+
 #[derive(Debug, Clone, Copy)]
 pub enum Model {
     QL500, // TESTED
@@ -40,18 +42,18 @@ impl FromStr for Model {
     }
 }
 impl Model {
-    pub fn from_code(code: u8) -> Self {
+    pub fn from_code(code: u8) -> Result<Self, Error> {
         match code {
-            0x4F => Self::QL500, // Also reported by QL-550
-            0x47 => Self::QL600,
-            0x37 => Self::QL720NW,
-            0x38 => Self::QL800,
-            0x39 => Self::QL810W,
-            0x41 => Self::QL820NWB,
-            0x43 => Self::QL1100,
-            0x44 => Self::QL1110NWB,
-            0x45 => Self::QL1115NWB,
-            _ => panic!("Unknown model code {}", code),
+            0x4F => Ok(Self::QL500), // Also reported by QL-550
+            0x47 => Ok(Self::QL600),
+            0x37 => Ok(Self::QL720NW),
+            0x38 => Ok(Self::QL800),
+            0x39 => Ok(Self::QL810W),
+            0x41 => Ok(Self::QL820NWB),
+            0x43 => Ok(Self::QL1100),
+            0x44 => Ok(Self::QL1110NWB),
+            0x45 => Ok(Self::QL1115NWB),
+            _ => Err(Error::UnsupportedModel(code)),
         }
     }
 
